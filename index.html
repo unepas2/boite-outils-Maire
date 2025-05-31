@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boîte à outils IA - Mairie de Chârost</title>
+    <style>
+        :root {
+            --couleur-principale: #0055A4;
+            --couleur-secondaire: #F5F5F5;
+            --couleur-accent: #EF4135;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            background: var(--couleur-secondaire);
+        }
+        
+        .en-tete {
+            background: var(--couleur-principale);
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .conteneur {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .grille {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        
+        .carte {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+            cursor: pointer;
+            border-left: 4px solid var(--couleur-principale);
+        }
+        
+        .carte:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+        
+        .bouton-retour {
+            display: inline-block;
+            background: var(--couleur-principale);
+            color: white;
+            padding: 0.7rem 1.5rem;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+            transition: background 0.3s;
+        }
+        
+        .bouton-retour:hover {
+            background: #003d7a;
+        }
+        
+        .bouton-copier {
+            background: var(--couleur-accent);
+            color: white;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.3s;
+        }
+        
+        .bouton-copier:hover {
+            background: #d13429;
+        }
+        
+        .contenu-prompt {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 5px;
+            padding: 1rem;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            margin: 1rem 0;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .parametre {
+            color: var(--couleur-accent);
+            font-weight: bold;
+            background: #fff5f5;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+        
+        .en-tete-prompt {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        @media (max-width: 768px) {
+            .grille {
+                grid-template-columns: 1fr;
+            }
+            .en-tete-prompt {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="en-tete">
+        <h1>🏛️ Boîte à outils IA - Mairie de Chârost</h1>
+        <p>Optimisez votre gestion municipale avec l'intelligence artificielle</p>
+    </div>
+    
+    <div class="conteneur">
+        <div id="application">
+            <!-- Contenu dynamique -->
+        </div>
+    </div>
+
+    <script>
+        const donneesOutils = {
+            themes: [
+                {
+                    id: 'admin',
+                    titre: '📄 Gestion Administrative et Réglementaire',
+                    description: 'Automatisation des actes administratifs et assistance juridique',
+                    prompts: [
+                        {
+                            titre: 'Rédaction d\'Arrêtés Municipaux',
+                            contenu: `Tu es un expert en droit des collectivités territoriales spécialisé dans la rédaction d'actes administratifs municipaux.
+
+Contexte : Je suis maire de [NOM_COMMUNE], commune de [NOMBRE_HABITANTS] habitants située dans le département [DÉPARTEMENT]. Je dois rédiger un arrêté municipal concernant [OBJET_ARRETE].
+
+Consignes :
+1. Rédige un arrêté municipal complet et juridiquement valide
+2. Respecte la structure réglementaire : visa, considérants, articles, mentions obligatoires
+3. Adapte le contenu à la spécificité d'une commune de [TAILLE_COMMUNE]
+4. Intègre les références juridiques pertinentes (Code général des collectivités territoriales, codes spécialisés)
+5. Inclus les mentions de publication et de recours obligatoires
+
+Éléments spécifiques à intégrer :
+- Durée d'application : [DUREE]
+- Secteur géographique concerné : [ZONE_APPLICATION] 
+- Sanctions prévues : [TYPE_SANCTIONS]
+- Modalités de contrôle : [CONTROLE]
+
+Format attendu : Document officiel prêt à être signé et publié, avec numérotation des articles et mise en forme administrative standard.`,
+                            parametres: ['NOM_COMMUNE', 'NOMBRE_HABITANTS', 'DÉPARTEMENT', 'OBJET_ARRETE', 'TAILLE_COMMUNE', 'DUREE', 'ZONE_APPLICATION', 'TYPE_SANCTIONS', 'CONTROLE']
+                        },
+                        {
+                            titre: 'Préparation de Délibérations du Conseil Municipal',
+                            contenu: `Tu es un secrétaire général de mairie expert en procédures délibératives municipales.
+
+Contexte : Je prépare la prochaine séance du conseil municipal de [NOM_COMMUNE] prévue le [DATE_SEANCE]. Je dois rédiger une délibération sur le sujet suivant : [OBJET_DELIBERATION].
+
+Mission :
+1. Rédige une délibération complète respectant la structure réglementaire
+2. Inclus un exposé des motifs détaillé et pédagogique  
+3. Propose des articles de délibération clairs et opérationnels
+4. Intègre les considérations budgétaires si nécessaire
+5. Mentionne les consultations obligatoires réalisées ou à réaliser
+
+Paramètres spécifiques :
+- Impact budgétaire : [MONTANT] euros sur [EXERCICE_BUDGETAIRE]
+- Compétence communale concernée : [DOMAINE_COMPETENCE]
+- Urgence : [NIVEAU_URGENCE]
+- Partenaires impliqués : [PARTENAIRES]
+- Population cible : [BENEFICIAIRES]
+
+Format : Délibération prête pour présentation en conseil municipal avec numérotation, considérants et dispositif.`,
+                            parametres: ['NOM_COMMUNE', 'DATE_SEANCE', 'OBJET_DELIBERATION', 'MONTANT', 'EXERCICE_BUDGETAIRE', 'DOMAINE_COMPETENCE', 'NIVEAU_URGENCE', 'PARTENAIRES', 'BENEFICIAIRES']
+                        }
+                    ]
+                },
+                {
+                    id: 'communication',
+                    titre: '📢 Communication et Relations Citoyennes',
+                    description: 'Optimisation de la communication municipale et gestion des relations avec les administrés',
+                    prompts: [
+                        {
+                            titre: 'Création de Contenus de Communication Multicanaux',
+                            contenu: `Tu es un expert en communication publique locale spécialisé dans la communication municipale de proximité.
+
+Mission : Créer une campagne de communication sur [SUJET_COMMUNICATION] pour la commune de [NOM_COMMUNE] ([NOMBRE_HABITANTS] habitants).
+
+Objectifs :
+1. Développe 3 formats de contenus adaptés aux différents canaux
+2. Adapte le ton et le style à une communication de proximité rurale
+3. Intègre les spécificités locales et le contexte communal
+4. Assure la cohérence du message sur tous les supports
+5. Optimise l'engagement et la compréhension citoyenne
+
+Supports à créer :
+- Article pour bulletin municipal (300-400 mots)
+- Publication pour réseaux sociaux (Facebook/Twitter) avec visuels suggérés
+- Affichage public synthétique (format A4)
+
+Paramètres spécifiques :
+- Public cible : [POPULATION_CIBLE]
+- Calendrier : [PLANNING_DIFFUSION]
+- Budget communication : [BUDGET_DISPONIBLE]
+- Enjeux particuliers : [POINTS_SENSIBLES]
+- Partenaires à mentionner : [ACTEURS_IMPLIQUES]
+
+Format : Package communication complet avec recommandations de diffusion et calendrier.`,
+                            parametres: ['SUJET_COMMUNICATION', 'NOM_COMMUNE', 'NOMBRE_HABITANTS', 'POPULATION_CIBLE', 'PLANNING_DIFFUSION', 'BUDGET_DISPONIBLE', 'POINTS_SENSIBLES', 'ACTEURS_IMPLIQUES']
+                        }
+                    ]
+                },
+                {
+                    id: 'budget',
+                    titre: '💰 Gestion Budgétaire et Financière',
+                    description: 'Optimisation des finances communales et recherche de financements',
+                    prompts: [
+                        {
+                            titre: 'Analyse et Optimisation Budgétaire',
+                            contenu: `Tu es un expert-comptable spécialisé dans les finances publiques locales et l'optimisation budgétaire des petites communes.
+
+Contexte : Je dois analyser et optimiser le budget de la commune de [NOM_COMMUNE] ([NOMBRE_HABITANTS] habitants) pour l'exercice [ANNEE_BUDGETAIRE].
+
+Données budgétaires :
+- Budget global : [MONTANT_TOTAL] euros
+- Section de fonctionnement : [BUDGET_FONCTIONNEMENT] euros
+- Section d'investissement : [BUDGET_INVESTISSEMENT] euros  
+- Dotations de l'État : [DOTATIONS] euros
+- Fiscalité locale : [RECETTES_FISCALES] euros
+- Charges de personnel : [MASSE_SALARIALE] euros
+
+Mission d'analyse :
+1. Identifie les postes d'optimisation potentielle
+2. Analyse la soutenabilité financière à moyen terme
+3. Propose des leviers d'économies sans dégradation du service
+4. Évalue les marges de manœuvre pour nouveaux projets
+5. Recommande une stratégie financière pluriannuelle
+
+Format : Diagnostic financier avec tableau de bord et plan d'actions chiffré.`,
+                            parametres: ['NOM_COMMUNE', 'NOMBRE_HABITANTS', 'ANNEE_BUDGETAIRE', 'MONTANT_TOTAL', 'BUDGET_FONCTIONNEMENT', 'BUDGET_INVESTISSEMENT', 'DOTATIONS', 'RECETTES_FISCALES', 'MASSE_SALARIALE']
+                        }
+                    ]
+                }
+            ]
+        };
+
+        function afficherAccueil() {
+            document.getElementById('application').innerHTML = `
+                <h2>Sélectionnez une thématique</h2>
+                <div class="grille">
+                    ${donneesOutils.themes.map(theme => `
+                        <div class="carte" onclick="afficherTheme('${theme.id}')">
+                            <h3>${theme.titre}</h3>
+                            <p>${theme.description}</p>
+                            <p><strong>${theme.prompts.length} prompt(s) disponible(s)</strong></p>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function afficherTheme(idTheme) {
+            const theme = donneesOutils.themes.find(t => t.id === idTheme);
+            document.getElementById('application').innerHTML = `
+                <a class="bouton-retour" onclick="afficherAccueil()">← Retour à l'accueil</a>
+                <h2>${theme.titre}</h2>
+                <p>${theme.description}</p>
+                <div class="grille">
+                    ${theme.prompts.map((prompt, index) => `
+                        <div class="carte" onclick="afficherPrompt('${idTheme}', ${index})">
+                            <h4>${prompt.titre}</h4>
+                            <p>${prompt.parametres.length} paramètre(s) configurable(s)</p>
+                            <p><em>Cliquez pour voir le prompt complet</em></p>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function afficherPrompt(idTheme, indexPrompt) {
+            const theme = donneesOutils.themes.find(t => t.id === idTheme);
+            const prompt = theme.prompts[indexPrompt];
+            
+            const contenuSurligne = prompt.contenu.replace(/\[(.*?)\]/g, '<span class="parametre">[$1]</span>');
+            
+            document.getElementById('application').innerHTML = `
+                <a class="bouton-retour" onclick="afficherTheme('${idTheme}')">← Retour à la thématique</a>
+                <div class="en-tete-prompt">
+                    <h2>${prompt.titre}</h2>
+                    <button class="bouton-copier" onclick="copierDansPressePapier()">📋 Copier le prompt</button>
+                </div>
+                <div class="contenu-prompt" id="contenuPrompt">${contenuSurligne}</div>
+                <h3>Paramètres à personnaliser :</h3>
+                <ul>
+                    ${prompt.parametres.map(p => `<li><span class="parametre">[${p}]</span></li>`).join('')}
+                </ul>
+                <p><em>Remplacez les paramètres entre crochets par vos informations spécifiques avant d'utiliser le prompt.</em></p>
+            `;
+        }
+
+        function copierDansPressePapier() {
+            const contenu = document.getElementById('contenuPrompt').textContent;
+            navigator.clipboard.writeText(contenu).then(() => {
+                alert('✅ Prompt copié dans le presse-papiers !');
+            }).catch(err => {
+                console.error('Erreur de copie :', err);
+                alert('❌ Erreur lors de la copie. Veuillez sélectionner et copier manuellement.');
+            });
+        }
+
+        // Initialisation de l'application
+        afficherAccueil();
+    </script>
+</body>
+</html>
