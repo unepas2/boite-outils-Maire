@@ -1,334 +1,393 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Boîte à outils IA - Mairie de Chârost</title>
-    <style>
-        :root {
-            --couleur-principale: #0055A4;
-            --couleur-secondaire: #F5F5F5;
-            --couleur-accent: #EF4135;
-        }
-        
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-        
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            line-height: 1.6;
-            background: var(--couleur-secondaire);
-        }
-        
-        .en-tete {
-            background: var(--couleur-principale);
-            color: white;
-            padding: 1rem;
-            text-align: center;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-        }
-        
-        .conteneur {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 2rem;
-        }
-        
-        .grille {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 1.5rem;
-            margin: 2rem 0;
-        }
-        
-        .carte {
-            background: white;
-            border-radius: 10px;
-            padding: 1.5rem;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            transition: transform 0.3s ease;
-            cursor: pointer;
-            border-left: 4px solid var(--couleur-principale);
-        }
-        
-        .carte:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
-        }
-        
-        .bouton-retour {
-            display: inline-block;
-            background: var(--couleur-principale);
-            color: white;
-            padding: 0.7rem 1.5rem;
-            text-decoration: none;
-            border-radius: 5px;
-            margin-bottom: 1rem;
-            transition: background 0.3s;
-        }
-        
-        .bouton-retour:hover {
-            background: #003d7a;
-        }
-        
-        .bouton-copier {
-            background: var(--couleur-accent);
-            color: white;
-            border: none;
-            padding: 0.7rem 1.5rem;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 1rem;
-            transition: background 0.3s;
-        }
-        
-        .bouton-copier:hover {
-            background: #d13429;
-        }
-        
-        .contenu-prompt {
-            background: #f8f9fa;
-            border: 1px solid #e9ecef;
-            border-radius: 5px;
-            padding: 1rem;
-            font-family: 'Courier New', monospace;
-            white-space: pre-wrap;
-            margin: 1rem 0;
-            max-height: 400px;
-            overflow-y: auto;
-        }
-        
-        .parametre {
-            color: var(--couleur-accent);
-            font-weight: bold;
-            background: #fff5f5;
-            padding: 2px 4px;
-            border-radius: 3px;
-        }
-        
-        .en-tete-prompt {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1rem;
-        }
-        
-        @media (max-width: 768px) {
-            .grille {
-                grid-template-columns: 1fr;
-            }
-            .en-tete-prompt {
-                flex-direction: column;
-                gap: 1rem;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Échelle du stress · Repère bien-être au travail</title>
+<meta name="description" content="Un outil de prévention et de dialogue en 5 niveaux pour identifier son état de stress au travail et savoir quoi faire. Cet outil ne remplace pas un diagnostic médical.">
+<meta name="author" content="Échelle du stress">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF1EE">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Échelle du stress">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<!-- Partage social (Open Graph / Twitter) -->
+<meta property="og:title" content="Échelle du stress · Repère bien-être au travail">
+<meta property="og:description" content="Identifiez votre niveau de stress en 5 paliers et découvrez les actions adaptées, pour vous et pour les managers.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary">
+
+<!-- Icônes & application web installable -->
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="favicon.svg">
+<link rel="mask-icon" href="favicon.svg" color="#1F6B54">
+<link rel="manifest" href="manifest.webmanifest">
+
+<!-- Polices -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- Styles -->
+<link rel="stylesheet" href="assets/styles.css">
+
+<!-- Sans JavaScript : on déplie tout le contenu pour qu'il reste lisible -->
+<noscript><style>.lvl__panel{grid-template-rows:1fr}.lvl__chev{display:none}.legend__hint{display:none}</style></noscript>
 </head>
 <body>
-    <div class="en-tete">
-        <h1>🏛️ Boîte à outils IA - Mairie de Chârost</h1>
-        <p>Optimisez votre gestion municipale avec l'intelligence artificielle</p>
+<a class="skip-link" href="#echelle">Aller au contenu</a>
+
+<div class="bg" aria-hidden="true">
+  <span class="bg__blob b1"></span><span class="bg__blob b2"></span>
+  <span class="bg__blob b3"></span><span class="bg__blob b4"></span>
+</div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="wrap top__in">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c2.5 0 2.5-5 5-5s2.5 10 5 10 2.5-5 5-5 2.5 2 3 2"/></svg></span>
+      <span class="brand__txt"><b>Échelle du stress</b><span>Repère bien-être au travail</span></span>
     </div>
-    
-    <div class="conteneur">
-        <div id="application">
-            <!-- Contenu dynamique -->
+    <span class="top__tag">Prévention · Santé mentale</span>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <span class="eyebrow eyebrow--live"><span class="pulse"></span>Un outil de prévention &amp; de dialogue</span>
+    <h1 aria-label="Où en êtes-vous aujourd'hui ?"><span class="tw">Où en êtes-vous <span class="em">aujourd'hui&nbsp;?</span></span><span class="caret" aria-hidden="true"></span></h1>
+    <p class="hero__lead">Cette échelle aide chacun à <strong>identifier son état actuel</strong> et à prendre des mesures avant que la tension ne s'installe. Pour les managers, elle offre un cadre clair pour soutenir les équipes, ajuster la charge et orienter vers les bonnes ressources. L'objectif&nbsp;: faire de la vigilance et de la santé mentale une priorité partagée.</p>
+
+    <div class="disclaimer">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F6B54" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      <p><b>À garder en tête.</b> Cette échelle est une aide à l'évaluation et au dialogue. Elle ne remplace pas un diagnostic médical professionnel.</p>
+    </div>
+
+    <div class="hero__cta">
+      <button class="btn-primary" id="quizOpen" type="button">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.9 4.7L19 9.2l-3.8 3.4.9 5L12 15.6 7.9 17.6l.9-5L5 9.2l5.1-1.5L12 3Z"/></svg>
+        Me situer en 1 minute
+      </button>
+      <span class="hero__cta-hint">ou choisissez directement un niveau ci-dessous</span>
+    </div>
+
+    <div class="legend">
+      <div class="legend__head">
+        <span class="eyebrow">L'échelle en 5 niveaux</span>
+        <span class="legend__hint">Touchez une couleur pour ouvrir le niveau</span>
+      </div>
+      <div class="gauge" id="gauge" role="group" aria-label="Aperçu des 5 niveaux">
+        <button class="seg s1" type="button" data-jump="1"><b>1</b><span>Sérénité</span></button>
+        <button class="seg s2" type="button" data-jump="2"><b>2</b><span>Tension légère</span></button>
+        <button class="seg s3" type="button" data-jump="3"><b>3</b><span>Tension accrue</span></button>
+        <button class="seg s4" type="button" data-jump="4"><b>4</b><span>Épuisé</span></button>
+        <button class="seg s5" type="button" data-jump="5"><b>5</b><span>Urgence</span></button>
+      </div>
+    </div>
+
+    <div class="result" id="result" aria-live="polite">
+      <div class="result__bar"></div>
+      <div class="result__in">
+        <div class="result__top">
+          <div class="result__gauge">
+            <svg class="ring" viewBox="0 0 74 74" aria-hidden="true">
+              <circle class="ring__track" cx="37" cy="37" r="32"/>
+              <circle class="ring__fill" id="rRing" cx="37" cy="37" r="32"/>
+            </svg>
+            <span class="result__num" id="rNum">–</span>
+          </div>
+          <div class="result__meta">
+            <div class="result__kicker" id="rKicker">Votre repère du jour</div>
+            <div class="result__name" id="rName">—</div>
+            <div class="result__color"><i></i><span id="rColor">—</span></div>
+          </div>
         </div>
+        <p class="result__say" id="rSay"></p>
+        <div class="result__actions-t">Vos premiers pas</div>
+        <ul class="result__list" id="rList"></ul>
+        <div class="result__foot">
+          <button class="btn-ghost" id="rOpen" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Voir tout le détail</button>
+          <button class="btn-ghost" id="rCopy" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copier mon repère</button>
+          <button class="btn-ghost" id="rShare" type="button" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>Partager</button>
+          <button class="btn-ghost" id="rReset" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>Changer</button>
+        </div>
+      </div>
     </div>
 
-    <script>
-        const donneesOutils = {
-            themes: [
-                {
-                    id: 'admin',
-                    titre: '📄 Gestion Administrative et Réglementaire',
-                    description: 'Automatisation des actes administratifs et assistance juridique',
-                    prompts: [
-                        {
-                            titre: 'Rédaction d\'Arrêtés Municipaux',
-                            contenu: `Tu es un expert en droit des collectivités territoriales spécialisé dans la rédaction d'actes administratifs municipaux.
+    <div class="streak" id="streak" hidden>
+      <div class="streak__head">
+        <span class="eyebrow">Votre fil des derniers jours</span>
+        <button class="streak__clear" id="streakClear" type="button">Effacer l'historique</button>
+      </div>
+      <div class="streak__row" id="streakRow"></div>
+      <p class="streak__note">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Enregistré uniquement sur cet appareil. Rien n'est envoyé ni partagé.
+      </p>
+    </div>
+  </section>
 
-Contexte : Je suis maire de [NOM_COMMUNE], commune de [NOMBRE_HABITANTS] habitants située dans le département [DÉPARTEMENT]. Je dois rédiger un arrêté municipal concernant [OBJET_ARRETE].
+  <section class="scale wrap" id="echelle">
+    <div class="scale__head">
+      <span class="eyebrow">Le détail, palier par palier</span>
+      <h2>Reconnaissez-vous, puis agissez</h2>
+      <p>Parcourez les niveaux et arrêtez-vous sur celui qui décrit le mieux votre état. Vous y trouverez les signes, l'impact sur le travail et les actions concrètes — côté individuel et côté manager.</p>
+    </div>
 
-Consignes :
-1. Rédige un arrêté municipal complet et juridiquement valide
-2. Respecte la structure réglementaire : visa, considérants, articles, mentions obligatoires
-3. Adapte le contenu à la spécificité d'une commune de [TAILLE_COMMUNE]
-4. Intègre les références juridiques pertinentes (Code général des collectivités territoriales, codes spécialisés)
-5. Inclus les mentions de publication et de recours obligatoires
+    <div class="levels" id="levels">
 
-Éléments spécifiques à intégrer :
-- Durée d'application : [DUREE]
-- Secteur géographique concerné : [ZONE_APPLICATION] 
-- Sanctions prévues : [TYPE_SANCTIONS]
-- Modalités de contrôle : [CONTROLE]
+      <!-- ============ NIVEAU 1 ============ -->
+      <article class="lvl l1" id="niveau-1" data-level="1" data-name="Sérénité" data-color="Vert"
+        data-say="Tout va bien. L'enjeu n'est pas de corriger, mais d'entretenir cet équilibre et de rester attentif aux premiers signaux."
+        data-acts='["Maintenir les bonnes habitudes : sommeil, alimentation, exercice","Pratiquer la gratitude au quotidien","Planifier des pauses régulières (technique Pomodoro)"]'>
+        <h3 class="sr-only">Niveau 1 : Sérénité</h3>
+        <button class="lvl__btn" type="button" aria-expanded="false" aria-controls="p1">
+          <span class="lvl__spine"><b>1</b><span>Vert</span></span>
+          <span class="lvl__mid">
+            <span class="lvl__name">Sérénité</span>
+            <span class="lvl__chip"><i></i>Niveau 1 · Vert</span>
+            <span class="lvl__sum">Bien-être optimal, énergie stable, pleine possession de ses moyens.</span>
+          </span>
+          <span class="lvl__chev"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span>
+        </button>
+        <div class="lvl__panel" id="p1"><div class="lvl__panelin"><div class="lvl__body">
+          <p class="lvl__intro">L'individu est dans un état de bien-être optimal. Il se sent calme, engagé et en pleine possession de ses moyens. L'énergie est stable et la résilience face aux défis mineurs est élevée. C'est un état de fonctionnement durable, porté par une perception positive des tâches et de l'environnement de travail.</p>
+          <div class="block-t">Signes observables</div>
+          <div class="signs">
+            <div class="sign"><div class="sign__h"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44A2.5 2.5 0 0 1 3.5 17.5 2.5 2.5 0 0 1 5 13a2.5 2.5 0 0 1-1-4.5A2.5 2.5 0 0 1 7 4a2.5 2.5 0 0 1 2.5-2z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5"/></svg><b>Cognitifs</b></div><p>Concentration aisée, mémoire fiable, jugement clair, décisions efficaces.</p></div>
+            <div class="sign"><div class="sign__h"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><b>Émotionnels</b></div><p>Humeur stable et positive, bonne gestion des frustrations, réactivité mesurée.</p></div>
+            <div class="sign"><div class="sign__h"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><b>Physiologiques</b></div><p>Sommeil réparateur, aucune douleur liée au stress, niveau d'énergie constant.</p></div>
+            <div class="sign"><div class="sign__h"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg><b>Comportementaux</b></div><p>Interactions fluides, productivité élevée, peu d'erreurs, hygiène de vie saine.</p></div>
+          </div>
+          <div class="block-t">Impact sur la performance</div>
+          <p class="impact">La performance est à son apogée. La qualité du travail est excellente, la créativité et l'initiative sont au rendez-vous, et la collaboration dans l'équipe est constructive. C'est l'état de performance durable idéal.</p>
+          <div class="block-t">Actions recommandées</div>
+          <div class="acts">
+            <div class="act"><div class="act__h"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg><b>Pour soi</b></div>
+              <ul><li>Maintenir ses bonnes habitudes (sommeil, alimentation, exercice)</li><li>Pratiquer la gratitude</li><li>Planifier des pauses régulières pour préserver l'énergie</li></ul>
+              <div class="tool"><b><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>Technique Pomodoro</b><p>25 min de concentration, puis 5 min de pause. Après 4 cycles, une pause longue de 20 à 25 min.</p></div>
+            </div>
+            <div class="act"><div class="act__h"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg><b>Pour le manager</b></div>
+              <ul><li>Reconnaître et valoriser le bon travail</li><li>Veiller à une charge de travail équilibrée</li><li>Encourager l'autonomie et le développement des compétences</li></ul>
+            </div>
+          </div>
+          <div class="alert"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><div><b>Point de vigilance</b><p>L'objectif est de maintenir cet état. Restez attentif si des signes du Niveau 2 réapparaissent de façon répétée pendant plus d'une semaine.</p></div></div>
+          <div class="pick"><button class="btn-pick" type="button" data-pick="1"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>C'est mon état aujourd'hui</button><small>Affiche votre repère en haut de page</small></div>
+        </div></div></div>
+      </article>
 
-Format attendu : Document officiel prêt à être signé et publié, avec numérotation des articles et mise en forme administrative standard.`,
-                            parametres: ['NOM_COMMUNE', 'NOMBRE_HABITANTS', 'DÉPARTEMENT', 'OBJET_ARRETE', 'TAILLE_COMMUNE', 'DUREE', 'ZONE_APPLICATION', 'TYPE_SANCTIONS', 'CONTROLE']
-                        },
-                        {
-                            titre: 'Préparation de Délibérations du Conseil Municipal',
-                            contenu: `Tu es un secrétaire général de mairie expert en procédures délibératives municipales.
+      <!-- ============ NIVEAU 2 ============ -->
+      <article class="lvl l2" id="niveau-2" data-level="2" data-name="Tension légère" data-color="Jaune"
+        data-say="Un premier signal apparaît. Rien d'alarmant, mais le bon moment pour relâcher la pression et remettre de l'ordre dans vos priorités."
+        data-acts='["Faire un exercice de respiration (cohérence cardiaque)","Marcher 15 min à la pause déjeuner","Prioriser ses tâches (matrice d'Eisenhower)","Penser à bien s'hydrater"]'>
+        <h3 class="sr-only">Niveau 2 : Tension légère</h3>
+        <button class="lvl__btn" type="button" aria-expanded="false" aria-controls="p2">
+          <span class="lvl__spine"><b>2</b><span>Jaune</span></span>
+          <span class="lvl__mid">
+            <span class="lvl__name">Tension légère</span>
+            <span class="lvl__chip"><i></i>Niveau 2 · Jaune</span>
+            <span class="lvl__sum">Premiers signaux : fatigue légère, irritabilité passagère, acuité en baisse.</span>
+          </span>
+          <span class="lvl__chev"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span>
+        </button>
+        <div class="lvl__panel" id="p2"><div class="lvl__panelin"><div class="lvl__body">
+          <p class="lvl__intro">Une première réaction au stress apparaît. L'individu ressent une légère fatigue ou une irritabilité passagère. Globalement fonctionnel, il perçoit une baisse subtile de son acuité mentale et de son énergie. C'est un état d'alerte précoce, souvent lié à une surcharge temporaire ou à des contrariétés.</p>
+          <div class="block-t">Signes observables</div>
+          <div class="signs">
+            <div class="sign"><div class="sign__h"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44A2.5 2.5 0 0 1 3.5 17.5 2.5 2.5 0 0 1 5 13a2.5 2.5 0 0 1-1-4.5A2.5 2.5 0 0 1 7 4a2.5 2.5 0 0 1 2.5-2z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5"/></svg><b>Cognitifs</b></div><p>Difficulté occasionnelle à se concentrer, oublis mineurs, légère baisse de créativité.</p></div>
+            <div class="sign"><div class="sign__h"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><b>Émotionnels</b></div><p>Impatience, réactivité accrue face aux critiques, inquiétude passagère.</p></div>
+            <div class="sign"><div class="sign__h"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><b>Physiologiques</b></div><p>Tension musculaire légère (nuque, épaules), sommeil moins profond, fatigue en fin de journée.</p></div>
+            <div class="sign"><div class="sign__h"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg><b>Comportementaux</b></div><p>Tendance à l'isolement, procrastination légère, hausse de la consommation de caféine.</p></div>
+          </div>
+          <div class="block-t">Impact sur la performance</div>
+          <p class="impact">La performance reste bonne, mais n'est plus optimale. Des erreurs d'inattention peuvent survenir. La capacité à mener plusieurs tâches de front diminue, et l'engagement peut légèrement fléchir.</p>
+          <div class="block-t">Actions recommandées</div>
+          <div class="acts">
+            <div class="act"><div class="act__h"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg><b>Pour soi</b></div>
+              <ul><li>Faire des exercices de respiration (cohérence cardiaque)</li><li>Marcher 15 min à la pause déjeuner</li><li>Prioriser ses tâches (matrice d'Eisenhower)</li><li>Veiller à bien s'hydrater</li></ul>
+              <div class="tool"><b><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Cohérence cardiaque</b><p>3 fois par jour, 5 minutes : inspirez 5 s, expirez 5 s — soit 6 respirations par minute pour apaiser le rythme.</p></div>
+            </div>
+            <div class="act"><div class="act__h"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg><b>Pour le manager</b></div>
+              <ul><li>Proposer une discussion informelle (« Comment ça va&nbsp;? »)</li><li>Aider à redéfinir les priorités</li><li>S'assurer que les pauses sont bien prises</li><li>Encourager la déconnexion en fin de journée</li></ul>
+            </div>
+          </div>
+          <div class="alert"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><div><b>Point de vigilance</b><p>Si l'état persiste plus de deux semaines sans amélioration, ou si des symptômes du Niveau 3 apparaissent, une action plus structurée devient nécessaire.</p></div></div>
+          <div class="pick"><button class="btn-pick" type="button" data-pick="2"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>C'est mon état aujourd'hui</button><small>Affiche votre repère en haut de page</small></div>
+        </div></div></div>
+      </article>
 
-Contexte : Je prépare la prochaine séance du conseil municipal de [NOM_COMMUNE] prévue le [DATE_SEANCE]. Je dois rédiger une délibération sur le sujet suivant : [OBJET_DELIBERATION].
+      <!-- ============ NIVEAU 3 ============ -->
+      <article class="lvl l3" id="niveau-3" data-level="3" data-name="Tension accrue" data-color="Orange"
+        data-say="Le stress s'installe dans la durée. C'est le moment d'en parler et de poser des actions concrètes, sans attendre que cela s'aggrave."
+        data-acts='["Utiliser la technique d'ancrage 5-4-3-2-1 pour calmer l'anxiété","Planifier une activité de détente non négociable (sport, loisir)","Apprendre à dire non et à déléguer","Consulter son médecin traitant"]'>
+        <h3 class="sr-only">Niveau 3 : Tension accrue</h3>
+        <button class="lvl__btn" type="button" aria-expanded="false" aria-controls="p3">
+          <span class="lvl__spine"><b>3</b><span>Orange</span></span>
+          <span class="lvl__mid">
+            <span class="lvl__name">Tension accrue</span>
+            <span class="lvl__chip"><i></i>Niveau 3 · Orange</span>
+            <span class="lvl__sum">Stress chronique : fatigue marquée, anxiété, difficulté à décrocher.</span>
+          </span>
+          <span class="lvl__chev"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span>
+        </button>
+        <div class="lvl__panel" id="p3"><div class="lvl__panelin"><div class="lvl__body">
+          <p class="lvl__intro">Le stress devient chronique. La fatigue est marquée et l'anxiété s'installe. L'individu a du mal à « décrocher » du travail, même en dehors des heures de bureau. Le sentiment de contrôle diminue et une perception négative des défis domine. La capacité de récupération est nettement affectée.</p>
+          <div class="block-t">Signes observables</div>
+          <div class="signs">
+            <div class="sign"><div class="sign__h"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44A2.5 2.5 0 0 1 3.5 17.5 2.5 2.5 0 0 1 5 13a2.5 2.5 0 0 1-1-4.5A2.5 2.5 0 0 1 7 4a2.5 2.5 0 0 1 2.5-2z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5"/></svg><b>Cognitifs</b></div><p>Concentration difficile, vision « tunnel », indécision, tendance au pessimisme.</p></div>
+            <div class="sign"><div class="sign__h"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><b>Émotionnels</b></div><p>Anxiété, irritabilité fréquente, sentiment d'être dépassé, cynisme, retrait émotionnel.</p></div>
+            <div class="sign"><div class="sign__h"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><b>Physiologiques</b></div><p>Troubles du sommeil (insomnies), maux de tête, troubles digestifs, fatigue persistante.</p></div>
+            <div class="sign"><div class="sign__h"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg><b>Comportementaux</b></div><p>Baisse de productivité visible, évitement des interactions sociales, hausse des erreurs.</p></div>
+          </div>
+          <div class="block-t">Impact sur la performance</div>
+          <p class="impact">La performance est clairement dégradée. La qualité du travail diminue, les délais ne sont plus tenus. Les relations avec les collègues peuvent devenir tendues, et la motivation est en berne.</p>
+          <div class="block-t">Actions recommandées</div>
+          <div class="acts">
+            <div class="act"><div class="act__h"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg><b>Pour soi</b></div>
+              <ul><li>Utiliser l'ancrage « 5-4-3-2-1 » pour gérer l'anxiété</li><li>Planifier une activité de détente non négociable (sport, loisir)</li><li>Apprendre à dire non et à déléguer</li><li>Consulter son médecin traitant</li></ul>
+              <div class="tool"><b><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg>Ancrage 5-4-3-2-1</b><p>Nommez 5 choses que vous voyez, 4 que vous entendez, 3 que vous touchez, 2 que vous sentez, 1 que vous goûtez. Revenez à l'instant présent.</p></div>
+            </div>
+            <div class="act"><div class="act__h"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg><b>Pour le manager</b></div>
+              <ul><li>Organiser un point formel sur la charge de travail</li><li>Proposer un réaménagement temporaire des tâches</li><li>Orienter vers les ressources internes (RH, médecine du travail)</li><li>Faire preuve d'empathie et dédramatiser</li></ul>
+            </div>
+          </div>
+          <div class="alert"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><div><b>Intervention nécessaire</b><p>Une intervention managériale est impérative. Sans amélioration sous une à deux semaines, une orientation vers un soutien psychologique externe est recommandée, en accord avec les RH.</p></div></div>
+          <div class="pick"><button class="btn-pick" type="button" data-pick="3"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>C'est mon état aujourd'hui</button><small>Affiche votre repère en haut de page</small></div>
+        </div></div></div>
+      </article>
 
-Mission :
-1. Rédige une délibération complète respectant la structure réglementaire
-2. Inclus un exposé des motifs détaillé et pédagogique  
-3. Propose des articles de délibération clairs et opérationnels
-4. Intègre les considérations budgétaires si nécessaire
-5. Mentionne les consultations obligatoires réalisées ou à réaliser
+      <!-- ============ NIVEAU 4 ============ -->
+      <article class="lvl l4" id="niveau-4" data-level="4" data-name="Épuisement" data-color="Rouge"
+        data-say="Vous n'avez pas à traverser cela seul. C'est un état de détresse qui demande de l'aide rapidement — un professionnel de santé doit être contacté."
+        data-acts='["Contacter immédiatement son médecin traitant","Ne pas rester seul ; s'autoriser à ne rien faire","Informer un proche ou une personne de confiance"]'>
+        <h3 class="sr-only">Niveau 4 : Épuisement</h3>
+        <button class="lvl__btn" type="button" aria-expanded="false" aria-controls="p4">
+          <span class="lvl__spine"><b>4</b><span>Rouge</span></span>
+          <span class="lvl__mid">
+            <span class="lvl__name">Épuisement</span>
+            <span class="lvl__chip"><i></i>Niveau 4 · Rouge</span>
+            <span class="lvl__sum">Détresse psychologique, épuisement physique et mental : état précurseur du burn-out.</span>
+          </span>
+          <span class="lvl__chev"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span>
+        </button>
+        <div class="lvl__panel" id="p4"><div class="lvl__panelin"><div class="lvl__body">
+          <p class="lvl__intro">L'individu est en état de détresse psychologique. L'épuisement est à la fois physique et mental. On observe une perte de contrôle émotionnel et un sentiment d'impuissance&nbsp;; les mécanismes d'adaptation sont saturés. Il s'agit d'un état précurseur du burn-out, qui nécessite une intervention rapide.</p>
+          <div class="block-t">Signes observables</div>
+          <div class="signs">
+            <div class="sign"><div class="sign__h"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44A2.5 2.5 0 0 1 3.5 17.5 2.5 2.5 0 0 1 5 13a2.5 2.5 0 0 1-1-4.5A2.5 2.5 0 0 1 7 4a2.5 2.5 0 0 1 2.5-2z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5"/></svg><b>Cognitifs</b></div><p>Incapacité à se concentrer, confusion, perte de mémoire, sentiment de dépersonnalisation.</p></div>
+            <div class="sign"><div class="sign__h"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><b>Émotionnels</b></div><p>Crises de larmes, accès de colère, anxiété intense, sentiment de vide, perte de sens.</p></div>
+            <div class="sign"><div class="sign__h"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><b>Physiologiques</b></div><p>Épuisement total, palpitations, vertiges, système immunitaire affaibli (maladies fréquentes).</p></div>
+            <div class="sign"><div class="sign__h"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg><b>Comportementaux</b></div><p>Absentéisme, isolement complet, incapacité à faire les tâches les plus simples, négligence.</p></div>
+          </div>
+          <div class="block-t">Impact sur la performance</div>
+          <p class="impact">La performance est effondrée. L'individu peut être incapable de travailler. Le risque d'accident du travail ou d'arrêt maladie de longue durée est très élevé.</p>
+          <div class="block-t">Actions recommandées</div>
+          <div class="acts">
+            <div class="act"><div class="act__h"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg><b>Pour soi</b></div>
+              <ul><li>Contacter immédiatement son médecin traitant</li><li>Ne pas rester seul ; s'autoriser à ne rien faire</li><li>Informer un proche ou une personne de confiance</li></ul>
+            </div>
+            <div class="act"><div class="act__h"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg><b>Pour le manager</b></div>
+              <ul><li>Mettre la personne en sécurité, dans un endroit calme</li><li>Contacter immédiatement les RH et/ou la médecine du travail</li><li>Organiser un retrait temporaire du poste (arrêt maladie)</li><li>Maintenir un contact bienveillant et non intrusif</li></ul>
+            </div>
+          </div>
+          <div class="alert"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><div><b>Professionnel de santé requis</b><p>L'intervention d'un professionnel de santé n'est pas négociable. La situation ne peut plus être gérée au seul niveau managérial : un suivi médical et psychologique est indispensable.</p></div></div>
+          <div class="pick"><button class="btn-pick" type="button" data-pick="4"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>C'est mon état aujourd'hui</button><small>Affiche votre repère et les contacts utiles</small></div>
+        </div></div></div>
+      </article>
 
-Paramètres spécifiques :
-- Impact budgétaire : [MONTANT] euros sur [EXERCICE_BUDGETAIRE]
-- Compétence communale concernée : [DOMAINE_COMPETENCE]
-- Urgence : [NIVEAU_URGENCE]
-- Partenaires impliqués : [PARTENAIRES]
-- Population cible : [BENEFICIAIRES]
+      <!-- ============ NIVEAU 5 ============ -->
+      <article class="lvl l5" id="niveau-5" data-level="5" data-name="Urgence critique" data-color="Bordeaux"
+        data-say="C'est une urgence médicale. Appelez le 15 (SAMU) immédiatement et ne laissez pas la personne seule."
+        data-acts='["Appeler immédiatement le 15 (SAMU)","Ne pas laisser la personne seule","Assurer sa sécurité physique immédiate"]'>
+        <h3 class="sr-only">Niveau 5 : Urgence critique</h3>
+        <button class="lvl__btn" type="button" aria-expanded="false" aria-controls="p5">
+          <span class="lvl__spine"><b>5</b><span>Bordeaux</span></span>
+          <span class="lvl__mid">
+            <span class="lvl__name">Urgence critique</span>
+            <span class="lvl__chip"><i></i>Niveau 5 · Bordeaux</span>
+            <span class="lvl__sum">Urgence médicale : choc, dissociation, danger immédiat. Appeler le 15.</span>
+          </span>
+          <span class="lvl__chev"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span>
+        </button>
+        <div class="lvl__panel" id="p5"><div class="lvl__panelin"><div class="lvl__body">
+          <p class="lvl__intro">L'individu peut être prostré, en état de choc, ou présenter des signes de dissociation. On observe une rupture avec la réalité et un danger potentiel pour la personne elle-même. La capacité à raisonner ou à communiquer peut être sévèrement altérée. C'est une urgence médicale.</p>
+          <div class="block-t">Signes observables</div>
+          <div class="signs">
+            <div class="sign"><div class="sign__h"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44A2.5 2.5 0 0 1 3.5 17.5 2.5 2.5 0 0 1 5 13a2.5 2.5 0 0 1-1-4.5A2.5 2.5 0 0 1 7 4a2.5 2.5 0 0 1 2.5-2z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5"/></svg><b>Cognitifs</b></div><p>Dissociation (être spectateur de sa propre vie), confusion extrême, incapacité à parler.</p></div>
+            <div class="sign"><div class="sign__h"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><b>Émotionnels</b></div><p>Absence de réaction émotionnelle (prostration) ou panique incontrôlable.</p></div>
+            <div class="sign"><div class="sign__h"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><b>Physiologiques</b></div><p>Tremblements, hyperventilation, incontinence possible, collapsus.</p></div>
+            <div class="sign"><div class="sign__h"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg><b>Comportementaux</b></div><p>Immobilité totale ou agitation extrême, incapacité à répondre aux sollicitations.</p></div>
+          </div>
+          <div class="block-t">Impact sur la performance</div>
+          <p class="impact">L'individu représente un danger pour lui-même et, potentiellement, pour autrui.</p>
+          <div class="block-t">Actions recommandées</div>
+          <div class="acts">
+            <div class="act"><div class="act__h"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg><b>Pour soi / l'entourage</b></div>
+              <ul><li>Appeler immédiatement le 15 (SAMU)</li><li>Ne pas laisser la personne seule</li><li>Assurer sa sécurité physique immédiate</li></ul>
+            </div>
+            <div class="act"><div class="act__h"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg><b>Pour le manager</b></div>
+              <ul><li>Déclencher immédiatement les secours</li><li>Informer la hiérarchie et les RH</li><li>Organiser un débriefing post-incident pour l'équipe</li></ul>
+            </div>
+          </div>
+          <div class="alert"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><div><b>Urgence médicale</b><p>Hospitalisation probable. Appelez le 15 sans attendre — voir les numéros d'urgence en bas de page.</p></div></div>
+          <div class="pick"><button class="btn-pick" type="button" data-pick="5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>C'est mon état aujourd'hui</button><small>Affiche votre repère et les numéros d'urgence</small></div>
+        </div></div></div>
+      </article>
 
-Format : Délibération prête pour présentation en conseil municipal avec numérotation, considérants et dispositif.`,
-                            parametres: ['NOM_COMMUNE', 'DATE_SEANCE', 'OBJET_DELIBERATION', 'MONTANT', 'EXERCICE_BUDGETAIRE', 'DOMAINE_COMPETENCE', 'NIVEAU_URGENCE', 'PARTENAIRES', 'BENEFICIAIRES']
-                        }
-                    ]
-                },
-                {
-                    id: 'communication',
-                    titre: '📢 Communication et Relations Citoyennes',
-                    description: 'Optimisation de la communication municipale et gestion des relations avec les administrés',
-                    prompts: [
-                        {
-                            titre: 'Création de Contenus de Communication Multicanaux',
-                            contenu: `Tu es un expert en communication publique locale spécialisé dans la communication municipale de proximité.
+    </div>
 
-Mission : Créer une campagne de communication sur [SUJET_COMMUNICATION] pour la commune de [NOM_COMMUNE] ([NOMBRE_HABITANTS] habitants).
+    <aside class="sos">
+      <span class="eyebrow">En cas de détresse immédiate</span>
+      <h2>Vous n'êtes jamais seul·e</h2>
+      <p>Si vous ou un collègue êtes en danger, ou si la souffrance devient insupportable, contactez l'un de ces numéros — gratuits, joignables à tout moment.</p>
+      <div class="sos__nums">
+        <a class="sos__num" href="tel:15"><b>15</b><span><i>SAMU</i><em>Urgence médicale, 24h/24</em></span></a>
+        <a class="sos__num" href="tel:3114"><b>3114</b><span><i>Prévention du suicide</i><em>Écoute gratuite, 24h/24 et 7j/7</em></span></a>
+      </div>
+    </aside>
+  </section>
 
-Objectifs :
-1. Développe 3 formats de contenus adaptés aux différents canaux
-2. Adapte le ton et le style à une communication de proximité rurale
-3. Intègre les spécificités locales et le contexte communal
-4. Assure la cohérence du message sur tous les supports
-5. Optimise l'engagement et la compréhension citoyenne
+  <footer class="foot wrap">
+    <div class="foot__rule"></div>
+    <div class="foot__mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c2.5 0 2.5-5 5-5s2.5 10 5 10 2.5-5 5-5 2.5 2 3 2"/></svg></div>
+    <p><b>Cette échelle est un outil d'aide à l'évaluation et au dialogue.</b> Elle ne remplace pas un diagnostic médical professionnel.</p>
+    <p class="foot__fine">Outil de prévention · Santé mentale au travail</p>
+  </footer>
+</main>
 
-Supports à créer :
-- Article pour bulletin municipal (300-400 mots)
-- Publication pour réseaux sociaux (Facebook/Twitter) avec visuels suggérés
-- Affichage public synthétique (format A4)
+<!-- ============ Auto-évaluation guidée (modale) ============ -->
+<div class="quiz" id="quiz" hidden>
+  <div class="quiz__scrim" data-quiz-close></div>
+  <div class="quiz__dialog" role="dialog" aria-modal="true" aria-labelledby="quizTitle" aria-describedby="quizNote">
+    <button class="quiz__close" type="button" data-quiz-close aria-label="Fermer le questionnaire">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <div class="quiz__head">
+      <div class="quiz__progress"><span class="quiz__progress-fill" id="quizBar"></span></div>
+      <div class="quiz__step" id="quizStep">Question 1 / 5</div>
+    </div>
+    <div class="quiz__zone">
+      <p class="quiz__kicker">Repérez ce qui vous ressemble le plus</p>
+      <h2 class="quiz__title" id="quizTitle">—</h2>
+      <div class="quiz__opts" id="quizOpts" role="radiogroup" aria-labelledby="quizTitle"></div>
+    </div>
+    <div class="quiz__foot">
+      <button class="quiz__back" type="button" id="quizBack">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+        Précédent
+      </button>
+      <p class="quiz__note" id="quizNote">Résultat indicatif — ne remplace pas un avis médical.</p>
+    </div>
+  </div>
+</div>
 
-Paramètres spécifiques :
-- Public cible : [POPULATION_CIBLE]
-- Calendrier : [PLANNING_DIFFUSION]
-- Budget communication : [BUDGET_DISPONIBLE]
-- Enjeux particuliers : [POINTS_SENSIBLES]
-- Partenaires à mentionner : [ACTEURS_IMPLIQUES]
+<!-- Petite notification éphémère -->
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-Format : Package communication complet avec recommandations de diffusion et calendrier.`,
-                            parametres: ['SUJET_COMMUNICATION', 'NOM_COMMUNE', 'NOMBRE_HABITANTS', 'POPULATION_CIBLE', 'PLANNING_DIFFUSION', 'BUDGET_DISPONIBLE', 'POINTS_SENSIBLES', 'ACTEURS_IMPLIQUES']
-                        }
-                    ]
-                },
-                {
-                    id: 'budget',
-                    titre: '💰 Gestion Budgétaire et Financière',
-                    description: 'Optimisation des finances communales et recherche de financements',
-                    prompts: [
-                        {
-                            titre: 'Analyse et Optimisation Budgétaire',
-                            contenu: `Tu es un expert-comptable spécialisé dans les finances publiques locales et l'optimisation budgétaire des petites communes.
-
-Contexte : Je dois analyser et optimiser le budget de la commune de [NOM_COMMUNE] ([NOMBRE_HABITANTS] habitants) pour l'exercice [ANNEE_BUDGETAIRE].
-
-Données budgétaires :
-- Budget global : [MONTANT_TOTAL] euros
-- Section de fonctionnement : [BUDGET_FONCTIONNEMENT] euros
-- Section d'investissement : [BUDGET_INVESTISSEMENT] euros  
-- Dotations de l'État : [DOTATIONS] euros
-- Fiscalité locale : [RECETTES_FISCALES] euros
-- Charges de personnel : [MASSE_SALARIALE] euros
-
-Mission d'analyse :
-1. Identifie les postes d'optimisation potentielle
-2. Analyse la soutenabilité financière à moyen terme
-3. Propose des leviers d'économies sans dégradation du service
-4. Évalue les marges de manœuvre pour nouveaux projets
-5. Recommande une stratégie financière pluriannuelle
-
-Format : Diagnostic financier avec tableau de bord et plan d'actions chiffré.`,
-                            parametres: ['NOM_COMMUNE', 'NOMBRE_HABITANTS', 'ANNEE_BUDGETAIRE', 'MONTANT_TOTAL', 'BUDGET_FONCTIONNEMENT', 'BUDGET_INVESTISSEMENT', 'DOTATIONS', 'RECETTES_FISCALES', 'MASSE_SALARIALE']
-                        }
-                    ]
-                }
-            ]
-        };
-
-        function afficherAccueil() {
-            document.getElementById('application').innerHTML = `
-                <h2>Sélectionnez une thématique</h2>
-                <div class="grille">
-                    ${donneesOutils.themes.map(theme => `
-                        <div class="carte" onclick="afficherTheme('${theme.id}')">
-                            <h3>${theme.titre}</h3>
-                            <p>${theme.description}</p>
-                            <p><strong>${theme.prompts.length} prompt(s) disponible(s)</strong></p>
-                        </div>
-                    `).join('')}
-                </div>
-            `;
-        }
-
-        function afficherTheme(idTheme) {
-            const theme = donneesOutils.themes.find(t => t.id === idTheme);
-            document.getElementById('application').innerHTML = `
-                <a class="bouton-retour" onclick="afficherAccueil()">← Retour à l'accueil</a>
-                <h2>${theme.titre}</h2>
-                <p>${theme.description}</p>
-                <div class="grille">
-                    ${theme.prompts.map((prompt, index) => `
-                        <div class="carte" onclick="afficherPrompt('${idTheme}', ${index})">
-                            <h4>${prompt.titre}</h4>
-                            <p>${prompt.parametres.length} paramètre(s) configurable(s)</p>
-                            <p><em>Cliquez pour voir le prompt complet</em></p>
-                        </div>
-                    `).join('')}
-                </div>
-            `;
-        }
-
-        function afficherPrompt(idTheme, indexPrompt) {
-            const theme = donneesOutils.themes.find(t => t.id === idTheme);
-            const prompt = theme.prompts[indexPrompt];
-            
-            const contenuSurligne = prompt.contenu.replace(/\[(.*?)\]/g, '<span class="parametre">[$1]</span>');
-            
-            document.getElementById('application').innerHTML = `
-                <a class="bouton-retour" onclick="afficherTheme('${idTheme}')">← Retour à la thématique</a>
-                <div class="en-tete-prompt">
-                    <h2>${prompt.titre}</h2>
-                    <button class="bouton-copier" onclick="copierDansPressePapier()">📋 Copier le prompt</button>
-                </div>
-                <div class="contenu-prompt" id="contenuPrompt">${contenuSurligne}</div>
-                <h3>Paramètres à personnaliser :</h3>
-                <ul>
-                    ${prompt.parametres.map(p => `<li><span class="parametre">[${p}]</span></li>`).join('')}
-                </ul>
-                <p><em>Remplacez les paramètres entre crochets par vos informations spécifiques avant d'utiliser le prompt.</em></p>
-            `;
-        }
-
-        function copierDansPressePapier() {
-            const contenu = document.getElementById('contenuPrompt').textContent;
-            navigator.clipboard.writeText(contenu).then(() => {
-                alert('✅ Prompt copié dans le presse-papiers !');
-            }).catch(err => {
-                console.error('Erreur de copie :', err);
-                alert('❌ Erreur lors de la copie. Veuillez sélectionner et copier manuellement.');
-            });
-        }
-
-        // Initialisation de l'application
-        afficherAccueil();
-    </script>
+<script src="assets/app.js" defer></script>
 </body>
 </html>
