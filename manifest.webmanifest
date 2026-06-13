@@ -1,0 +1,18 @@
+{
+  "name": "Échelle du stress — Repère bien-être au travail",
+  "short_name": "Échelle du stress",
+  "description": "Un outil de prévention et de dialogue en 5 niveaux pour identifier son état de stress au travail et savoir quoi faire.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#EDF1EE",
+  "theme_color": "#EDF1EE",
+  "categories": ["health", "lifestyle", "education"],
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
